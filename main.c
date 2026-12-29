@@ -48,7 +48,7 @@ static void add_expense(sqlite3 *db) {
 
     printf("花費金額: ");
     if (scanf("%lf", &amount) != 1 || amount <= 0.0) {
-        printf("金額錯誤,請輸入大於0的數\n");
+        printf("金額錯誤，請輸入大於 0 的數\n");
         clear_input_buffer();
         return;
     }
@@ -129,8 +129,7 @@ static void show_summary(sqlite3 *db, double monthly_budget) {
     double total_rec = calc_total_recursive(records, count, 0);
 
     printf("\n=== Expense Summary (%d records) ===\n", count);
-    printf("總花費: %.1f\n", total_iter);
-    printf("總花費: %.1f\n", total_rec);
+    printf("總花費：%.1f（迴圈／指標）｜遞迴驗證：%.1f\n", total_iter, total_rec);
     check_budget_alert(total_iter, monthly_budget);
 
     ExpenseRecord top3[3];
@@ -146,10 +145,15 @@ static void show_summary(sqlite3 *db, double monthly_budget) {
 static void export_db_to_csv(sqlite3 *db) {
     int count = 0;
     ExpenseRecord *records = load_all_records(db, &count);
+    if (records == NULL || count == 0) {
+        printf("目前沒有消費記錄可匯出\n");
+        free(records);
+        return;
+    }
     if (export_to_csv(CSV_FILE, records, count)) {
-        printf("以將%d筆資料匯入 %s\n", count, CSV_FILE);
+        printf("已將 %d 筆資料匯出至 %s\n", count, CSV_FILE);
     } else {
-        printf("匯入失敗%s\n", CSV_FILE);
+        printf("匯出 %s 失敗\n", CSV_FILE);
     }
     free(records);
 }
@@ -170,7 +174,7 @@ int main(void) {
         printf("1. 新增消費紀錄\n");
         printf("2. 資料統計與前三大花費項目\n");
         printf("3. 設定每月預算\n");
-        printf("4. 會出資料\n");
+        printf("4. 匯出資料\n");
         printf("0. 結束\n");
         printf("功能選擇: ");
 
@@ -195,12 +199,12 @@ int main(void) {
                 if (scanf("%lf", &new_b) == 1 && new_b > 0.0) {
                     monthly_budget = new_b;
                     if (save_monthly_budget(CONFIG_FILE, monthly_budget)) {
-                        printf("以將 %s中的預算更新為%.1f \n" CONFIG_FILE, monthly_budget,);
+                        printf("已將 %s 中的預算更新為 %.1f\n", CONFIG_FILE, monthly_budget);
                     } else {
-                        printf("寫入失敗");
+                        printf("寫入失敗\n");
                     }
                 } else {
-                    printf("請輸入大於0的數\n");
+                    printf("請輸入大於 0 的數\n");
                 }
                 clear_input_buffer();
                 break;
