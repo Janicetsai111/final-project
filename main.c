@@ -38,23 +38,23 @@ static void add_expense(sqlite3 *db) {
     char date[16], category[32], note[64];
     double amount = 0.0;
 
-    printf("Date (YYYY-MM-DD): ");
+    printf("日期（年/月/日）: ");
     if (scanf("%15s", date) != 1) { clear_input_buffer(); return; }
     clear_input_buffer();
 
-    printf("Category (e.g. Food/Transport): ");
+    printf("消費類別: ");
     if (scanf("%31s", category) != 1) { clear_input_buffer(); return; }
     clear_input_buffer();
 
-    printf("Amount: ");
+    printf("花費金額: ");
     if (scanf("%lf", &amount) != 1 || amount <= 0.0) {
-        printf("Invalid amount!\n");
+        printf("金額錯誤,請輸入大於0的數\n");
         clear_input_buffer();
         return;
     }
     clear_input_buffer();
 
-    printf("Note (no spaces or use _): ");
+    printf("備註: ");
     if (scanf("%63s", note) != 1) { strcpy(note, "-"); }
     clear_input_buffer();
 
@@ -66,9 +66,9 @@ static void add_expense(sqlite3 *db) {
         sqlite3_bind_double(stmt, 3, amount);
         sqlite3_bind_text(stmt, 4, note, -1, SQLITE_STATIC);
         if (sqlite3_step(stmt) == SQLITE_DONE) {
-            printf("Record saved!\n");
+            printf("已儲存\n");
         } else {
-            printf("Insert failed: %s\n", sqlite3_errmsg(db));
+            printf("寫入失敗: %s\n", sqlite3_errmsg(db));
         }
     }
     sqlite3_finalize(stmt);
@@ -120,7 +120,7 @@ static void show_summary(sqlite3 *db, double monthly_budget) {
     int count = 0;
     ExpenseRecord *records = load_all_records(db, &count);
     if (records == NULL || count == 0) {
-        printf("No records found.\n");
+        printf("目前沒有消費記錄\n");
         free(records);
         return;
     }
@@ -129,13 +129,13 @@ static void show_summary(sqlite3 *db, double monthly_budget) {
     double total_rec = calc_total_recursive(records, count, 0);
 
     printf("\n=== Expense Summary (%d records) ===\n", count);
-    printf("Total (Loop/Pointer): %.1f\n", total_iter);
-    printf("Total (Recursive)   : %.1f\n", total_rec);
+    printf("總花費: %.1f\n", total_iter);
+    printf("總花費: %.1f\n", total_rec);
     check_budget_alert(total_iter, monthly_budget);
 
     ExpenseRecord top3[3];
     int top_n = get_top3_expenses(records, count, top3);
-    printf("\n--- Top %d Expenses ---\n", top_n);
+    printf("\n--- Top %d 花費 ---\n", top_n);
     for (int i = 0; i < top_n; i++) {
         printf("%d. [%s] %s - %.1f (%s)\n",
                i + 1, top3[i].date, top3[i].category, top3[i].amount, top3[i].note);
@@ -147,9 +147,9 @@ static void export_db_to_csv(sqlite3 *db) {
     int count = 0;
     ExpenseRecord *records = load_all_records(db, &count);
     if (export_to_csv(CSV_FILE, records, count)) {
-        printf("Exported %d records to %s\n", count, CSV_FILE);
+        printf("以將%d筆資料匯入 %s\n", count, CSV_FILE);
     } else {
-        printf("Failed to export %s\n", CSV_FILE);
+        printf("匯入失敗%s\n", CSV_FILE);
     }
     free(records);
 }
@@ -167,15 +167,15 @@ int main(void) {
         printf("\n==============================\n");
         printf(" Personal Budget CLI (Limit: %.1f)\n", monthly_budget);
         printf("==============================\n");
-        printf("1. Add Expense\n");
-        printf("2. View Summary & Top 3\n");
-        printf("3. Set Monthly Budget (JSON)\n");
-        printf("4. Export to CSV\n");
-        printf("0. Exit\n");
-        printf("Select: ");
+        printf("1. 新增消費紀錄\n");
+        printf("2. 資料統計與前三大花費項目\n");
+        printf("3. 設定每月預算\n");
+        printf("4. 會出資料\n");
+        printf("0. 結束\n");
+        printf("功能選擇: ");
 
         if (scanf("%d", &choice) != 1) {
-            printf("Please enter a valid number.\n");
+            printf("請輸入有效數字\n");
             clear_input_buffer();
             choice = -1;
             continue;
@@ -191,16 +191,16 @@ int main(void) {
                 break;
             case 3: {
                 double new_b = 0.0;
-                printf("New monthly budget: ");
+                printf("新預算: ");
                 if (scanf("%lf", &new_b) == 1 && new_b > 0.0) {
                     monthly_budget = new_b;
                     if (save_monthly_budget(CONFIG_FILE, monthly_budget)) {
-                        printf("Updated monthly budget to %.1f in %s\n", monthly_budget, CONFIG_FILE);
+                        printf("以將 %s中的預算更新為%.1f \n" CONFIG_FILE, monthly_budget,);
                     } else {
-                        printf("Failed to write %s\n", CONFIG_FILE);
+                        printf("寫入失敗");
                     }
                 } else {
-                    printf("Invalid budget!\n");
+                    printf("請輸入大於0的數\n");
                 }
                 clear_input_buffer();
                 break;
@@ -212,7 +212,7 @@ int main(void) {
                 printf("Bye!\n");
                 break;
             default:
-                printf("Unknown option.\n");
+                printf("請重新輸入\n");
                 break;
         }
     }
