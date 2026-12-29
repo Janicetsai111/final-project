@@ -1,0 +1,4 @@
+*.exe
+budget.db
+config.json
+export.csv
