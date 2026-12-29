@@ -65,14 +65,14 @@ int db_load_all(ExpenseRecord *out_list, int max_count) {
 }
 
 // 4. 匯出成 CSV（課堂檔案讀寫技術）
-int export_to_csv(const char *csv_path, const ExpenseRecord *list, int count) {
-    FILE *fp = fopen(csv_path, "w");
-    if (!fp) return -1;
-    fprintf(fp, "ID,Date,Category,Amount,Note\n");
-    for (int i = 0; i < count; i++) {
-        fprintf(fp, "%d,%s,%s,%.2f,%s\n",
-                list[i].id, list[i].date, list[i].category, list[i].amount, list[i].note);
-    }
-    fclose(fp);
-    return 0;
-}
+// int export_to_csv(const char *csv_path, const ExpenseRecord *list, int count) {
+//     FILE *fp = fopen(csv_path, "w");
+//     if (!fp) return -1;
+//     fprintf(fp, "ID,Date,Category,Amount,Note\n");
+//     for (int i = 0; i < count; i++) {
+//         fprintf(fp, "%d,%s,%s,%.2f,%s\n",
+//                 list[i].id, list[i].date, list[i].category, list[i].amount, list[i].note);
+//     }
+//     fclose(fp);
+//     return 0;
+// }
